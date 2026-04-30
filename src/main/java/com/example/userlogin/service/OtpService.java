@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.security.SecureRandom;
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Service
 public class OtpService {
@@ -16,9 +17,9 @@ public class OtpService {
     @Autowired
     private OtpRepository otpRepository;
 
-//    @Autowired
-//    private EmailService emailService;
-//
+    @Autowired
+    private Msg91EmailService emailService;
+
 //    @Autowired
 //    private SmsService smsService;
 
@@ -32,26 +33,26 @@ public class OtpService {
     private static final int MAX_ATTEMPTS = 3;
     private static final SecureRandom random = new SecureRandom();
 
-//    @Transactional
-//    public void generateAndSendEmailOtp(String email, String username) {
-//        // Delete any existing OTPs for this email
-//        otpRepository.deleteByIdentifierAndType(email, OtpType.EMAIL);
-//
-//        // Generate 6-digit OTP
-//        String otp = String.format("%06d", random.nextInt(1000000));
-//
-//        // Save OTP to database
-//        Otp otpEntity = new Otp();
-//        otpEntity.setIdentifier(email);
-//        otpEntity.setType(OtpType.EMAIL);
-//        otpEntity.setOtp(otp);
-//        otpEntity.setExpiryTime(LocalDateTime.now().plusMinutes(otpExpiryMinutes));
-//        otpEntity.setCreatedAt(LocalDateTime.now());
-//        otpRepository.save(otpEntity);
-//
-//        // Send OTP via email
-//        emailService.sendOtpEmail(email, username, otp);
-//    }
+    @Transactional
+    public void generateAndSendEmailOtp(String email, String username) {
+        // Delete any existing OTPs for this email
+        otpRepository.deleteByIdentifierAndType(email, OtpType.EMAIL);
+
+        // Generate 6-digit OTP
+        String otp = String.format("%06d", random.nextInt(1000000));
+
+        // Save OTP to database
+        Otp otpEntity = new Otp();
+        otpEntity.setIdentifier(email);
+        otpEntity.setType(OtpType.EMAIL);
+        otpEntity.setOtp(otp);
+        otpEntity.setExpiryTime(LocalDateTime.now().plusMinutes(otpExpiryMinutes));
+        otpEntity.setCreatedAt(LocalDateTime.now());
+        otpRepository.save(otpEntity);
+
+        // Send OTP via email
+//        emailService.sendOtpEmailBulk(List.of(email));
+    }
 //
 //    @Transactional
 //    public String generateAndSendMobileOtp(String phoneNumber, String username) {

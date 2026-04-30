@@ -9,6 +9,7 @@ import com.example.userlogin.enums.VerificationMethod;
 import com.example.userlogin.model.VerifyOtpRequest;
 import com.example.userlogin.service.AuthService;
 import com.example.userlogin.model.ResendOtpRequest;
+import com.example.userlogin.utils.AuthUtils;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -111,12 +112,10 @@ public class AuthController {
     @PostMapping("/signup")
     public ResponseEntity<?> registerUser(@Valid @RequestBody SignupRequest signupRequest) {
         try {
-            authService.verifyMethod(signupRequest.getVerificationMethod());
+            AuthUtils.verifyMethod(signupRequest.getVerificationMethod());
             authService.registerUser(signupRequest);
 
-            String message = signupRequest.getVerificationMethod() == VerificationMethod.WHATSAPP ?
-                    "Registration successful! Please check your phone for the OTP verification code."
-                    : "verificationMethod not supported";
+            String message = AuthUtils.getSuccessfulMessage(signupRequest.getVerificationMethod());
 
             return ResponseEntity.ok(new MessageResponse(message));
         } catch (RuntimeException e) {

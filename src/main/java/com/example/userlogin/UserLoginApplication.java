@@ -8,7 +8,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 @SpringBootApplication
 @OpenAPIDefinition(
         servers = {
-                @Server(url = "http://72.60.222.133:8086", description = "Remote Server"),
+//                @Server(url = "http://72.60.222.133:8086", description = "Remote Server"),
                 @Server(url = "http://localhost:8086", description = "Local Server")
         }
 )

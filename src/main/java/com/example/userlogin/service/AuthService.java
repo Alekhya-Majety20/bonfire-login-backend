@@ -77,14 +77,14 @@ public class AuthService {
         }
 
         // Validate phone number if mobile verification selected
-        if (signupRequest.getVerificationMethod() == VerificationMethod.WHATSAPP) {
-            if (signupRequest.getPhoneNumber() == null || signupRequest.getPhoneNumber().isEmpty()) {
-                throw new RuntimeException("Phone number is required for mobile verification");
-            }
-            if (userRepository.existsByPhoneNumber(signupRequest.getPhoneNumber())) {
-                throw new RuntimeException("Phone number already exists");
-            }
-        }
+//        if (signupRequest.getVerificationMethod() == VerificationMethod.WHATSAPP) {
+//            if (signupRequest.getPhoneNumber() == null || signupRequest.getPhoneNumber().isEmpty()) {
+//                throw new RuntimeException("Phone number is required for mobile verification");
+//            }
+//            if (userRepository.existsByPhoneNumber(signupRequest.getPhoneNumber())) {
+//                throw new RuntimeException("Phone number already exists");
+//            }
+//        }
 
         User user = new User();
         user.setUsername(signupRequest.getUsername());
@@ -101,10 +101,12 @@ public class AuthService {
         
         User savedUser =  userRepository.save(user);
 
-        if(signupRequest.getVerificationMethod() == VerificationMethod.WHATSAPP) {
-            otpService.generateAndSendWhatsAppOtp(
+        switch (signupRequest.getVerificationMethod()) {
+            case WHATSAPP -> otpService.generateAndSendWhatsAppOtp(
                     signupRequest.getPhoneNumber()
             );
+            case EMAIL -> otpService.generateAndSendEmailOtp
+                    (user.getEmail(), user.getPhoneNumber());
         }
         return savedUser;
     }
@@ -161,12 +163,6 @@ public class AuthService {
     public void verifyType(OtpType type) {
         if(type != OtpType.WHATSAPP) {
             throw new RuntimeException("Type is not supported");
-        }
-    }
-
-    public void verifyMethod(VerificationMethod type) {
-        if(type != VerificationMethod.WHATSAPP) {
-            throw new RuntimeException("Verification Method is not supported");
         }
     }
 }
